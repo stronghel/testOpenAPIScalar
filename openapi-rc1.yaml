@@ -1,0 +1,1380 @@
+openapi: 3.0.3
+info:
+  title: Auth Service API
+  version: 1.0.0
+servers:
+  - url: 'http://localhost:4010'
+tags:
+  - name: Devices
+    description: Devices management
+  - name: Logout
+    description: Logout management
+  - name: Roles
+    description: Roles management
+  - name: Rules (HTTP)
+    description: HTTP rules management
+  - name: Tokens
+    description: Tokens management
+  - name: Static tokens
+    description: Static tokens management
+paths:
+  /auth/devices:
+    get:
+      operationId: GetDevices
+      summary: Returns a list of user's active devices.
+      tags:
+        - Devices
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/logout/:
+    post:
+      operationId: Logout
+      summary: Terminate the current session on user device.
+      tags:
+        - Logout
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Current session is successfully terminated
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/logout/all:
+    post:
+      operationId: LogoutAll
+      summary: Terminate all active sessions for a user across all devices.
+      tags:
+        - Logout
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: All active sessions are successfully terminated
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/logout/device:
+    post:
+      operationId: LogoutDevice
+      summary: Terminate session on a selected user device.
+      tags:
+        - Logout
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutDeviceRequest'
+      responses:
+        '204':
+          description: Selected device session terminated
+        '400':
+          description: 'Possible codes: INVALID_DEVICE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/roles/:
+    post:
+      operationId: CreateRole
+      summary: Creates a new role.
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoleRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleResponse'
+        '400':
+          description: >-
+            Possible codes: INVALID_ROLE_ID, INVALID_ROLE_NAME,
+            INVALID_ROLE_DESCRIPTION, ROLE_EXIST_ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/roles/filter:
+    post:
+      operationId: FilterRoles
+      summary: Returns roles matching the filter criteria.
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterRolesRequest'
+      responses:
+        '200':
+          description: List of roles matching the filter criteria.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FilterRolesResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  '/auth/roles/{id}':
+    delete:
+      operationId: DeleteRoleById
+      summary: Deletes a role by ID.
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Role successfully deleted
+        '400':
+          description: 'Possible codes: INVALID_ROLE_ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Possible codes: ROLE_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      operationId: UpdateRoleById
+      summary: Updates a role data by ID.
+      tags:
+        - Roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRoleRequest'
+      responses:
+        '204':
+          description: Updated role data successfully.
+        '400':
+          description: >-
+            Possible codes: INVALID_ROLE_ID, INVALID_ROLE_NAME,
+            INVALID_ROLE_DESCRIPTION
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Possible codes: ROLE_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/rules/http/:
+    post:
+      operationId: CreateHttpRule
+      summary: Creates a new HTTP rule.
+      tags:
+        - Rules (HTTP)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHttpRuleRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HttpRuleResponse'
+        '400':
+          description: >-
+            Possible codes: INVALID_ROLE_ID, INVALID_PATH, 
+            INVALID_METHODS, RULE_EXIST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/rules/http/filter:
+    post:
+      operationId: FilterHttpRules
+      summary: Returns HTTP rules matching the filter criteria.
+      tags:
+        - Rules (HTTP)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterHttpRulesRequest'
+      responses:
+        '200':
+          description: List of HTTP rules matching the filter criteria.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HttpRuleResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  '/auth/rules/http/{id}':
+    delete:
+      operationId: DeleteHttpRuleById
+      summary: Deletes an HTTP rule by ID.
+      tags:
+        - Rules (HTTP)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: HTTP rule successfully deleted
+        '400':
+          description: 'Possible codes: INVALID_ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Possible codes: RULE_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      operationId: UpdateHttpRuleById
+      summary: Updates an HTTP rule by ID.
+      tags:
+        - Rules (HTTP)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHttpRuleRequest'
+      responses:
+        '204':
+          description: HTTP rule successfully updated
+        '400':
+          description: >-
+            Possible codes: INVALID_ID, INVALID_ROLE_ID, INVALID_PATH,
+            INVALID_METHODS, INVALID_MFA
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Possible codes: RULE_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/tokens/:
+    post:
+      operationId: IssueTokens
+      summary: Issues encrypted JWT token.
+      tags:
+        - Tokens
+      requestBody:
+        required: true
+        description: |
+          BINARY DATA REQUIRED: 
+          Encrypt this JSON structure using AES-256-GCM 
+          with AUTH_KEY before sending
+          {
+            "device": "string",
+            "metaBrowserName": "string",
+            "metaBrowserVersion": "string",
+            "metaEngineName": "string",
+            "metaEngineVersion": "string",
+            "metaIp": "string",
+            "metaLocation": "string",
+            "metaModel": "string",
+            "metaOsFullName": "string",
+            "metaOsName": "string",
+            "metaOsVersion": "string",
+            "metaPlatform": "string",
+            "metaUserAgent": "string",
+            "mfa": true,
+            "roles": [
+              "string"
+            ],
+            "ttl": "string",
+            "user": 0
+          }
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: |
+            Returns encrypted binary. 
+            Decrypt using AES-256-GCM 
+            with AUTH_KEY to get this JSON structure.
+              {
+                "access": "string",
+                "mfa": true,
+                "newDevice": true,
+                "refresh": "string"
+              }
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: 'Possible codes: INVALID_AUTH_REQUEST'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/tokens/2fa:
+    post:
+      operationId: IssueTokens2fa
+      summary: Issues JWT tokens after successful 2FA verification.
+      tags:
+        - Tokens
+      requestBody:
+        required: true
+        description: |
+          BINARY DATA REQUIRED: 
+          Encrypt this JSON structure using AES-256-GCM 
+          with AUTH_KEY before sending
+          {
+            "device": "string",
+            "roles": [
+              "string"
+            ],
+            "ttl": "string",
+            "user": 0
+          }
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: |
+            Returns encrypted binary. 
+            Decrypt using AES-256-GCM 
+            with AUTH_KEY to get this JSON structure.
+            {
+              "access": "string",
+              "refresh": "string"
+            }
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: 'Possible codes: INVALID_AUTH_REQUEST'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/tokens/authorize/http:
+    post:
+      operationId: AuthorizeTokenHttp
+      summary: Checks authorization for given access token.
+      description: >
+          Parsing, validation and authorize of the access token. 
+
+          Mainly used in the authorization mechanism across various
+          microservices.
+      tags:
+        - Tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizeTokenHttpRequest'
+      responses:
+        '200':
+          description: Request authorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorizeTokenHttpResponse'
+        '400':
+          description: 'Possible codes: INVALID_PATH, INVALID_METHOD'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/tokens/renew:
+    post:
+      operationId: TokensRenew
+      summary: Renews JWT tokens based on a refresh token.
+      tags:
+        - Tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRenewRequest'
+      responses:
+        '200':
+          description: Refresh token successfully renewed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRenewResponse'
+        '400':
+          description: 'Possible codes: INVALID_TOKEN, TOKEN_ALREADY_USED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/tokens/validate:
+    get:
+      operationId: ValidateToken
+      summary: Validates an access token.
+      description: |
+        Parsing and validation of the access token. 
+        Mainly used in the authorization mechanism across various microservices.
+      tags:
+        - Tokens
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Token is valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/tokens/static/:
+    post:
+      operationId: CreateStaticTokens
+      summary: Creates a static access token.
+      tags:
+        - Static tokens
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStaticTokenRequest'
+      responses:
+        '201':
+          description: Static token successfully created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateStaticTokenResponse'
+        '400':
+          description: >-
+            Possible codes: INVALID_ID, INVALID_ROLES, INVALID_DESCRIPTION,
+            STATIC_TOKEN_EXIST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/tokens/static/filter:
+    post:
+      operationId: FilterStaticTokens
+      summary: Filters static access tokens.
+      tags:
+        - Static tokens
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterStaticTokensRequest'
+      responses:
+        '200':
+          description: List of static tokens matching the filter criteria.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaticTokenResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Possible codes: INVALID_JSON_BODY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  '/auth/tokens/static/{id}':
+    delete: 
+      operationId: DeleteAuthTokensStaticById
+      summary: Deletes a static access token by ID.
+      tags:
+        - Static tokens
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Static access token successfully deleted
+        '400':
+          description: 'Possible codes: INVALID_ID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Possible codes: INVALID_TOKEN, 2FA_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Possible codes: INSUFFICIENT_PERMISSIONS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Possible codes: INVALID_ID, STATIC_TOKEN_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 'Possible codes: SERVICE_UNAVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    HttpMethod:
+      type: string
+      enum:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - PATCH
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    DeviceResponse:
+      type: object
+      required:
+        - id
+        - session
+      properties:
+        id:
+          type: string
+        session:
+          $ref: '#/components/schemas/SessionResponse'
+    SessionResponse:
+      type: object
+      required:
+        - browserName
+        - browserVersion
+        - engineName
+        - engineVersion
+        - ip
+        - issuedAt
+        - location
+        - model
+        - osFullName
+        - osName
+        - osVersion
+        - platform
+        - userAgent
+      properties:
+        browserName:
+          type: string
+        browserVersion:
+          type: string
+        engineName:
+          type: string
+        engineVersion:
+          type: string
+        ip:
+          type: string
+        issuedAt:
+          type: string
+        location:
+          type: string
+        model:
+          type: string
+        osFullName:
+          type: string
+        osName:
+          type: string
+        osVersion:
+          type: string
+        platform:
+          type: string
+        userAgent:
+          type: string
+    LogoutDeviceRequest:
+      type: object
+      required:
+        - device
+      properties:
+        device:
+          type: string
+    
+    RoleResponse:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - systemFlag
+        - serviceFlag
+        - created
+        - updated
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        serviceFlag:
+          type: boolean
+        systemFlag:
+          type: boolean
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+    CreateRoleRequest:
+      type: object
+      required:
+        - description
+        - id
+        - name
+        - serviceFlag
+        - systemFlag
+      properties:
+        description:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        serviceFlag:
+          type: boolean
+        systemFlag:
+          type: boolean
+    FilterRolesRequest:
+      type: object
+      properties:
+        id:
+          type: array
+          items:
+            type: string
+        name:
+          type: array
+          items:
+            type: string
+        serviceFlag:
+          type: boolean
+        systemFlag:
+          type: boolean
+    FilterRolesResponse:
+          type: object
+          required:
+            - id
+            - name
+            - description
+            - systemFlag
+            - serviceFlag
+            - created
+            - updated 
+            - httpRules
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            description:
+              type: string
+            serviceFlag:
+              type: boolean
+            systemFlag:
+              type: boolean
+            created:
+              type: string
+              format: date-time
+            updated:
+              type: string
+              format: date-time
+            httpRules:
+              type: array
+              items:
+                $ref: '#/components/schemas/HttpRuleResponse'
+    UpdateRoleRequest:
+      type: object
+      properties:
+        description:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+    
+    HttpRuleResponse:
+      type: object
+      required:
+        - id
+        - roleId
+        - path
+        - methods
+        - mfa
+        - created
+        - updated
+      properties:
+        id:
+          type: integer
+        roleId:
+          type: string
+        path:
+          type: string
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpMethod'
+        mfa:
+          type: boolean
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+    CreateHttpRuleRequest:
+      type: object
+      required:
+        - methods
+        - mfa
+        - path
+        - roleId
+      properties:
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpMethod'
+        mfa:
+          type: boolean
+        path:
+          type: string
+          example: /notifications/emails/log
+        roleId:
+          type: string
+    FilterHttpRulesRequest:
+      type: object
+      properties:
+        id:
+          type: array
+          items:
+            type: integer
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpMethod'
+        mfa:
+          type: boolean
+        path:
+          type: array
+          items:
+            type: string
+        roleId:
+          type: array
+          items:
+            type: string
+    UpdateHttpRuleRequest:
+      type: object
+      properties:
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpMethod'
+        mfa:
+          type: boolean
+        path:
+          type: string
+          example: /notifications/emails/log
+        roleId:
+          type: string
+    
+    AuthorizeTokenHttpRequest:
+      type: object
+      required:
+        - method
+        - path
+      properties:
+        method:
+          $ref: '#/components/schemas/HttpMethod'
+        path:
+          type: string
+          example: /auth/rules/http/filter
+    AuthorizeTokenHttpResponse:
+      type: object
+      required:
+        - auth
+        - token
+      properties:
+        auth:
+          type: object
+          required:
+            - mfa
+          properties:
+            mfa:
+              type: boolean
+        token:
+          $ref: '#/components/schemas/TokenResponse'
+    TokenRenewRequest:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+    TokenRenewResponse:
+      type: object
+      required:
+        - accessToken
+        - mfaRequired
+        - refreshToken
+      properties:
+        accessToken:
+          type: string
+        mfaRequired:
+          type: boolean
+        refreshToken:
+          type: string
+    TokenResponse:
+      type: object
+      required:
+        - id
+        - device
+        - user
+        - roles
+        - mfa
+        - expires
+        - issued
+        - issuer
+        - audience
+      properties:
+        id:
+          type: string
+        device:
+          type: string
+        user:
+          type: integer
+        roles:
+          type: array
+          items:
+            type: string
+        mfa:
+          type: boolean
+        expires:
+          type: integer
+        issued:
+          type: integer
+        issuer:
+          type: string
+        audience:
+          type: array
+          items:
+            type: string
+    
+    CreateStaticTokenRequest:
+      type: object
+      required:
+        - description
+        - id
+        - roles
+      properties:
+        description:
+          type: string
+        id:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+    CreateStaticTokenResponse:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+    FilterStaticTokensRequest:
+      type: object
+      properties:
+        id:
+          type: array
+          items:
+            type: string
+    StaticTokenResponse:
+      type: object
+      required:
+        - id
+        - token
+        - userId
+        - device
+        - roles
+        - description
+        - created
+      properties:
+        id:
+          type: string
+        token:
+          type: string
+        userId:
+          type: integer
+        device:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        created:
+          type: string
+          format: date-time
+
